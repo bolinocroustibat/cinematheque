@@ -6,7 +6,6 @@ import { sveltekit } from "@sveltejs/kit/vite"
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, loadEnv } from "vite"
-import packageJson from "./package.json" with { type: "json" }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, "..")
@@ -28,7 +27,8 @@ export default defineConfig(({ mode }) => {
 			}),
 			tailwindcss(),
 		],
-		define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
+		// APP_VERSION is the git tag, passed by CI to the Docker build
+		define: { __APP_VERSION__: JSON.stringify(env.APP_VERSION || "dev") },
 		// Same-origin /api in dev and preview
 		server: { proxy: { "/api": apiUrl } },
 		preview: { proxy: { "/api": apiUrl } },

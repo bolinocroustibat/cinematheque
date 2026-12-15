@@ -6,6 +6,11 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY . .
+
+# App version, set by CI from the git tag
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 RUN bun run build
 
 # Production stage: static files only, no config file needed
