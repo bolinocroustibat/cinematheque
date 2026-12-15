@@ -65,7 +65,8 @@ jobs:
       - name: Bump version in pyproject.toml and uv.lock to ${{ github.ref_name }}
         run: |
           cd backend
-          sed -i 's/^ *version.*=.*"\([^"]*\)".*/version = "${{ github.ref_name }}"/' ./pyproject.toml
+          # The v of the tag is dropped: the app adds its own
+          sed -i "s/^ *version.*=.*\"\([^\"]*\)\".*/version = \"${GITHUB_REF_NAME#v}\"/" ./pyproject.toml
           uv lock
 
       - name: Commit and push updated pyproject.toml and uv.lock
