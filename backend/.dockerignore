@@ -5,8 +5,8 @@
 # Local env / tooling
 .venv
 .ruff_cache
-__pycache__
-*.py[cod]
+**/__pycache__
+**/*.py[cod]
 .python-version
 
 # Local DB / collected static (Postgres + volume in Compose)
@@ -19,4 +19,4 @@ staticfiles
 .vscode
 .idea
 .cursor
-.DS_Store
+**/.DS_Store
