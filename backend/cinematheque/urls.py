@@ -35,5 +35,5 @@ urlpatterns = [
 ]
 
 admin.site.site_title = "Cinemathèque backend"  # the webpage title in the browser tab
-admin.site.site_header = f"Cinemathèque backend v{VERSION}"
+admin.site.site_header = f"Cinemathèque backend {VERSION}"
 admin.site.index_title = "Admin"

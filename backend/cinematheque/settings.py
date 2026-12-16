@@ -160,7 +160,8 @@ with Path("pyproject.toml").open("rb") as f:
     pyproject: dict = tomllib.load(f)
 APP_NAME: str = pyproject["project"]["name"]
 DESCRIPTION: str = pyproject["project"]["description"]
-VERSION: str = pyproject["project"]["version"]
+# Git tag, passed to the image by CI
+VERSION: str = os.getenv("APP_VERSION", "dev")
 
 # External APIs (server-side only; used for poster resolution and future proxies)
 TMDB_API_KEY: str = os.getenv("TMDB_API_KEY", "")

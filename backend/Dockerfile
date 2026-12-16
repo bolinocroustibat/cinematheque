@@ -15,6 +15,10 @@ RUN uv sync --locked
 
 EXPOSE 8000
 
+# App version, set by CI from the git tag
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 # Run migrations, collect static files, and start the server.
 # JSON form is the exec form: no implicit shell. sh -c is still required for &&.
 # exec makes Uvicorn PID 1 so it receives signals.

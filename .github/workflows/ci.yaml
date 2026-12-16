@@ -40,47 +40,11 @@ jobs:
       - name: Build with Vite
         run: bun run build
 
-  bump-version:
-    name: Bump version to ${{ github.ref_name }}
-    runs-on: ubuntu-latest
+  build-and-push:
+    name: Build and push Docker images ${{ github.ref_name }}
     # The jobs below depend on this one, so they also run on a tag only
     needs: check-frontend
     if: github.ref_type == 'tag'
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v7
-        with:
-          ref: main
-          fetch-depth: 0
-          token: ${{ secrets.VERSION_BUMP_TOKEN != '' && secrets.VERSION_BUMP_TOKEN || github.token }}
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
-          cache-dependency-glob: backend/uv.lock
-
-      - name: Bump version in pyproject.toml and uv.lock to ${{ github.ref_name }}
-        run: |
-          cd backend
-          # The v of the tag is dropped: the app adds its own
-          sed -i "s/^ *version.*=.*\"\([^\"]*\)\".*/version = \"${GITHUB_REF_NAME#v}\"/" ./pyproject.toml
-          uv lock
-
-      - name: Commit and push updated pyproject.toml and uv.lock
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          branch: main
-          commit_message: "chore: bump version to ${{ github.ref_name }}"
-          commit_user_name: github-actions[bot]
-          commit_user_email: github-actions[bot]@users.noreply.github.com
-          commit_author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
-
-  build-and-push:
-    name: Build and push Docker images ${{ github.ref_name }}
-    needs: bump-version
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -88,8 +52,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          ref: main
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
@@ -103,6 +65,8 @@ jobs:
         with:
           context: ./backend
           push: true
+          build-args: |
+            APP_VERSION=${{ github.ref_name }}
           tags: |
             ghcr.io/bolinocroustibat/cinematheque-backend:latest
             ghcr.io/bolinocroustibat/cinematheque-backend:${{ github.ref_name }}
